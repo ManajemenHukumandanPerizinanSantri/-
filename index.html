@@ -120,11 +120,11 @@ input,select,textarea{border-color:#d4e2ce;background:#fcfdf9}input:focus,select
 <h1>Data Santri</h1><div class="sub">Kelola data santri</div>
 <div class="panel"><div class="grid">
 <div><label>Nama</label><input id="nama"></div><div><label>Jenis Kelamin</label><select id="jenisKelamin"><option value="Putra">Putra</option><option value="Putri">Putri</option></select></div>
-<div><label>Kelas</label><input id="kelas"></div><div><label>Rumin</label><input id="rumin" placeholder="Contoh: Rumin A"></div><div><label>Blok Rumin</label><input id="blokRumin" placeholder="Contoh: Blok 1"></div>
+<div><label>Kelas</label><input id="kelas"></div><div><label>Kamar</label><input id="rumin" placeholder="Contoh: Kamar A"></div><div><label>Gedung</label><input id="blokRumin" placeholder="Contoh: Gedung 1"></div>
 <div class="full"><button class="btn primary" onclick="addSantri()">+ Tambah Santri</button></div>
 </div></div>
 <div class="panel"><h3>💾 Penyimpanan & Cadangan Data</h3><p class="small">Data tersimpan di Firebase. Buat cadangan agar data dapat disimpan dan dipindahkan ke perangkat lain.</p><div class="toolbar"><button class="btn primary" onclick="exportData()">⬇️ Unduh Cadangan Data</button><label class="btn secondary" style="display:inline-block;cursor:pointer">⬆️ Pulihkan Data<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"></label></div></div>
-<div class="panel"><div class="toolbar"><input id="search" placeholder="Cari nama, kelas, rumin, blok rumin..." oninput="renderSantri()"><button class="btn secondary" onclick="exportData()">💾 Backup Semua Data</button><label class="btn secondary" style="display:inline-flex;align-items:center">📂 Pulihkan Data<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label></div><div class="small">Data tersimpan di Firebase. Gunakan Backup agar data bisa disimpan sebagai cadangan.</div><div id="santriTable"></div></div>
+<div class="panel"><div class="toolbar"><input id="search" placeholder="Cari nama, kelas, kamar, gedung..." oninput="renderSantri()"><button class="btn secondary" onclick="exportData()">💾 Backup Semua Data</button><label class="btn secondary" style="display:inline-flex;align-items:center">📂 Pulihkan Data<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label></div><div class="small">Data tersimpan di Firebase. Gunakan Backup agar data bisa disimpan sebagai cadangan.</div><div id="santriTable"></div></div>
 </section>
 
 <section id="izin" class="page">
@@ -153,6 +153,7 @@ input,select,textarea{border-color:#d4e2ce;background:#fcfdf9}input:focus,select
 <h1>Monitoring Kepulangan</h1><div class="sub">Catat santri yang kembali dan otomatis menentukan ketepatan waktu</div>
 <div class="panel"><div class="toolbar"><div><label for="monJK">Jenis Kelamin</label><select id="monJK" onchange="renderMonitor()"><option value="">Semua santri</option><option>Putra</option><option>Putri</option></select></div></div><div id="monitorTable" class="table-wrap"></div></div>
 <dialog id="extendDialog" style="border:1px solid var(--line);border-radius:16px;padding:22px;width:min(500px,94vw)"><h3>Perpanjangan Izin Pulang</h3><p id="extendLabel" class="small"></p><form onsubmit="submitExtend(event)"><div class="grid"><div><label>Tanggal kembali baru</label><input id="extendDate" type="date" required></div><div><label>Jam kembali baru</label><input id="extendTime" type="time" required></div><div class="full"><label>Alasan perpanjangan</label><textarea id="extendReason" required rows="3"></textarea></div><div class="full huk-actions"><button class="btn primary" id="extendSave" type="submit">Simpan Perpanjangan</button><button class="btn secondary" type="button" onclick="he('extendDialog').close()">Batal</button></div></div><p class="small">Foto penjemput yang sudah tersimpan tetap digunakan.</p></form></dialog>
+<dialog id="returnEditDialog" style="border:1px solid var(--line);border-radius:16px;padding:22px;width:min(500px,94vw)"><h3>Edit Status Kepulangan</h3><p id="returnEditLabel" class="small"></p><form onsubmit="submitReturnEdit(event)"><div class="grid"><div class="full"><label for="returnEditState">Status santri</label><select id="returnEditState" onchange="syncReturnEdit()"><option value="Pulang">Sedang Pulang (belum kembali)</option><option value="Kembali">Sudah Kembali</option></select></div><div id="returnEditTimeBox" class="full"><label for="returnEditTime">Tanggal dan waktu kembali aktual</label><input id="returnEditTime" type="datetime-local" onchange="syncReturnEdit()"><p class="small" id="returnEditPreview"></p></div><div class="full"><p id="returnEditHint" class="small" aria-live="polite"></p></div><div class="full huk-actions"><button type="submit" id="returnEditSave" class="btn primary">Simpan Perubahan</button><button type="button" class="btn secondary" id="returnEditCancel" onclick="he('returnEditDialog').close()">Batal</button></div></div></form></dialog>
 </section>
 
 <section id="pelanggaran" class="page"><h1>Pelanggaran Santri</h1><div class="sub">Pencatatan pelanggaran dan tindakan pembinaan</div><div class="panel"><h3 id="hFormTitle">Tambah Pelanggaran</h3><form id="hForm" onsubmit="simpanHuk(event)"><div class="grid">
@@ -160,12 +161,12 @@ input,select,textarea{border-color:#d4e2ce;background:#fcfdf9}input:focus,select
 <div><label>Kategori</label><select id="hKategori"><option>Kedisiplinan</option><option>Ibadah</option><option>Kebersihan</option><option>Adab dan Akhlak</option><option>Perizinan</option><option>Keamanan</option><option>Lainnya</option></select></div><div><label>Tingkat</label><select id="hTingkat" onchange="syncLevelPoints()"><option>Ringan</option><option>Sedang</option><option>Berat</option></select></div>
 <div class="full"><label>Uraian pelanggaran</label><textarea id="hUraian" required></textarea></div><div class="full"><label>Catatan tambahan (opsional)</label><textarea id="hCatatan" rows="2" placeholder="Catatan pembinaan atau tindak lanjut"></textarea></div><div class="full"><label>Hukuman / tindakan pembinaan</label><textarea id="hTindakan" required placeholder="Tindakan edukatif dan tidak membahayakan santri"></textarea></div>
 <div><label>Poin pelanggaran</label><select id="hPoin" required><option value="10">10 poin</option><option value="20">20 poin</option><option value="30">30 poin</option><option value="40">40 poin</option><option value="50">50 poin</option><option value="60">60 poin</option><option value="70">70 poin</option><option value="80">80 poin</option><option value="90">90 poin</option><option value="100">100 poin</option></select></div><div><label>Batas penyelesaian (opsional)</label><input id="hBatas" type="date"></div><div><label>Petugas</label><input id="hPetugas" required></div><div><label>Status</label><select id="hStatus"><option>Belum dilaksanakan</option><option>Proses</option><option>Selesai</option></select></div><div class="full huk-actions"><button class="btn primary" id="hSave" type="submit">Simpan Pelanggaran</button><button class="btn secondary" type="button" onclick="resetHuk()">Batal / Reset</button></div></div></form></div><div class="panel"><h3>Riwayat Pelanggaran</h3><div id="hRiwayat"></div></div></section>
-<section id="hukuman" class="page"><h1>Rekap Hukuman</h1><div class="sub">Monitoring penyelesaian dan akumulasi poin santri</div><div class="panel"><div class="grid"><div><label>Cari nama / kelas / rumin</label><input id="hCari" oninput="renderHuk()"></div><div><label>Status</label><select id="hFilter" onchange="renderHuk()"><option value="">Semua</option><option>Belum dilaksanakan</option><option>Proses</option><option>Selesai</option></select></div><div><label>Dari tanggal</label><input id="hDari" type="date" onchange="renderHuk()"></div><div><label>Sampai tanggal</label><input id="hSampai" type="date" onchange="renderHuk()"></div></div><div class="toolbar" style="margin-top:14px"><button class="btn secondary" onclick="exportHuk()">Unduh CSV</button></div><div id="hRingkas"></div><div id="hRekap"></div></div><div class="panel"><h3>Akumulasi Poin (sesuai filter)</h3><p class="small">Peringatan di bawah dihitung dari seluruh riwayat, tanpa filter.</p><div id="poinAlertRekap"></div><div id="hPoinRekap"></div></div></section>
+<section id="hukuman" class="page"><h1>Rekap Hukuman</h1><div class="sub">Monitoring penyelesaian dan akumulasi poin santri</div><div class="panel"><div class="grid"><div><label>Cari nama / kelas / kamar / gedung</label><input id="hCari" oninput="renderHuk()"></div><div><label>Status</label><select id="hFilter" onchange="renderHuk()"><option value="">Semua</option><option>Belum dilaksanakan</option><option>Proses</option><option>Selesai</option></select></div><div><label>Dari tanggal</label><input id="hDari" type="date" onchange="renderHuk()"></div><div><label>Sampai tanggal</label><input id="hSampai" type="date" onchange="renderHuk()"></div></div><div class="toolbar" style="margin-top:14px"><button class="btn secondary" onclick="exportHuk()">Unduh CSV</button></div><div id="hRingkas"></div><div id="hRekap"></div></div><div class="panel"><h3>Akumulasi Poin (sesuai filter)</h3><p class="small">Peringatan di bawah dihitung dari seluruh riwayat, tanpa filter.</p><div id="poinAlertRekap"></div><div id="hPoinRekap"></div></div></section>
 <section id="rekapPelanggaran" class="page">
 <h1>Rekap Pelanggaran Santri</h1><div class="sub">Rangkuman setiap santri dan rincian pelanggaran dari seluruh riwayat.</div>
 <div class="cards"><div class="card">Santri tercatat<div class="num" id="rpJumlah">—</div></div><div class="card">Mencapai batas<div class="num orange" id="rpSama">—</div></div><div class="card">Melebihi batas<div class="num red" id="rpLebih">—</div></div></div>
 <div class="panel"><h3>Filter Rekap</h3><p id="rpLimit" class="small"></p><div class="grid">
-<div><label for="rpCari">Cari nama / kelas / rumin</label><input id="rpCari" oninput="renderRekapPelanggaran()" placeholder="Nama atau kelas santri"></div>
+<div><label for="rpCari">Cari nama / kelas / kamar / gedung</label><input id="rpCari" oninput="renderRekapPelanggaran()" placeholder="Nama, kelas, kamar atau gedung"></div>
 <div><label for="rpJK">Jenis kelamin</label><select id="rpJK" onchange="renderRekapPelanggaran()"><option value="">Semua</option><option>Putra</option><option>Putri</option></select></div>
 <div><label for="rpStatus">Status batas poin</label><select id="rpStatus" onchange="renderRekapPelanggaran()"><option value="">Semua santri dengan pelanggaran</option><option value="lebih">Melebihi batas</option><option value="sama">Tepat mencapai batas</option><option value="aman">Di bawah batas</option></select></div>
 <div style="align-self:end"><button class="btn secondary" onclick="resetRekapPelanggaran()">Reset Filter</button></div></div>
@@ -432,18 +433,99 @@ async function addIzin(){
    alert('Izin belum berhasil disimpan ke Firebase.\n\nError: '+(err.message||err));
  } finally {savingIzin=false;he('ajukanIzinBtn').disabled=false;}
 }
-async function markReturn(id){
- let x=izin.find(i=>i.id===id);if(!x)return;
- const now=new Date(), batas=new Date(x.tanggal_wajib_kembali+'T'+x.jam_wajib_kembali);
- x.waktu_kembali_aktual=now.toISOString();x.status_izin=now<=batas?'Tepat Waktu':'Terlambat';save();refresh();
- try{if(firebaseReady)await saveIzinFirebase(x);}catch(err){console.error(err);alert('Status kembali berubah di perangkat, tetapi gagal disinkronkan ke Firebase.');}
+let returnEditId=null, returnEditExpected=null, returnBusy=false;
+function returnStatusPatch(x,mode,actual){
+ if(mode==='Pulang')return {status_izin:'Pulang',waktu_kembali_aktual:null};
+ if(mode!=='Kembali')throw new Error('Pilih status yang valid.');
+ const at=new Date(actual),start=new Date(x.tanggal_berangkat+'T'+x.jam_berangkat),due=new Date(x.tanggal_wajib_kembali+'T'+x.jam_wajib_kembali);
+ if(!actual||!Number.isFinite(at.getTime())||!Number.isFinite(start.getTime())||!Number.isFinite(due.getTime()))throw new Error('Lengkapi waktu kembali dan pastikan jadwal izin valid.');
+ if(at<start)throw new Error('Waktu kembali tidak boleh sebelum waktu berangkat.');
+ if(at.getTime()>Date.now()+60000)throw new Error('Waktu kembali tidak boleh di masa depan.');
+ return {status_izin:at<=due?'Tepat Waktu':'Terlambat',waktu_kembali_aktual:at.toISOString()};
 }
+function returnActualValue(v){
+ if(!v)return '';
+ const d=new Date(v);if(!Number.isFinite(d.getTime()))return '';
+ const pad=n=>String(n).padStart(2,'0');
+ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function hasOtherActivePermit(target,records=izin){
+ return records.some(x=>String(x.id)!==String(target.id)&&String(x.santri_id)===String(target.santri_id)&&x.status_izin==='Pulang');
+}
+async function persistReturnEdit(target,mode,actual,expected){
+ if(!firebaseReady)throw new Error('Firebase belum tersambung.');
+ if(mode==='Pulang'){
+  if(hasOtherActivePermit(target))throw new Error('Santri sudah memiliki izin pulang aktif lain. Selesaikan izin tersebut sebelum membuka kembali catatan ini.');
+  const results=await db.collection('izin').where('santri_id','==',target.santri_id).get();
+  const records=results.docs.map(d=>({...d.data(),id:d.id}));
+  if(hasOtherActivePermit(target,records))throw new Error('Santri memiliki izin pulang aktif lain di Firebase. Muat ulang data terlebih dahulu.');
+ }
+ const ref=db.collection('izin').doc(String(target.id));
+ const patch=await db.runTransaction(async tx=>{
+  const snap=await tx.get(ref),latest=snap.data();
+  if(!latest)throw new Error('Data izin tidak ditemukan.');
+  if(latest.status_izin!==expected.status_izin||(latest.waktu_kembali_aktual??null)!==(expected.waktu_kembali_aktual??null))throw new Error('Status izin sudah berubah di perangkat lain. Muat ulang halaman sebelum mengedit.');
+  const patch=returnStatusPatch(latest,mode,actual);
+  tx.update(ref,patch);return patch;
+ });
+ const local=izin.find(x=>String(x.id)===String(target.id));
+ if(local)Object.assign(local,patch);
+ refresh();
+ return patch;
+}
+async function markReturn(id){
+ const x=izin.find(i=>String(i.id)===String(id));if(!x||x.status_izin!=='Pulang'||returnBusy)return;
+ if(!confirm('Konfirmasi bahwa '+getName(x.santri_id)+' sudah kembali ke pondok?'))return;
+ returnBusy=true;
+ try{
+  await persistReturnEdit(x,'Kembali',new Date().toISOString(),{status_izin:x.status_izin,waktu_kembali_aktual:x.waktu_kembali_aktual});
+  alert('Kepulangan berhasil dikonfirmasi.');
+ }catch(err){alert('Gagal mengonfirmasi kepulangan: '+err.message);}
+ finally{returnBusy=false;}
+}
+function openReturnEdit(i){
+ const x=izin[i];if(!x||returnBusy)return;
+ returnEditId=x.id;returnEditExpected={status_izin:x.status_izin,waktu_kembali_aktual:x.waktu_kembali_aktual};
+ he('returnEditLabel').textContent=getName(x.santri_id)+' | Status saat ini: '+(x.status_izin==='Pulang'?'Sedang Pulang':x.status_izin)+' | Wajib kembali: '+fmtDate(x.tanggal_wajib_kembali)+' '+x.jam_wajib_kembali;
+ he('returnEditState').value=x.status_izin==='Pulang'?'Pulang':'Kembali';
+ he('returnEditTime').value=returnActualValue(x.waktu_kembali_aktual)||returnActualValue(new Date());
+ syncReturnEdit();he('returnEditDialog').showModal();
+}
+function syncReturnEdit(){
+ const isReturned=he('returnEditState').value==='Kembali',x=izin.find(i=>String(i.id)===String(returnEditId));
+ he('returnEditTimeBox').style.display=isReturned?'block':'none';
+ he('returnEditTime').required=isReturned;
+ he('returnEditHint').textContent=isReturned?'Tepat Waktu atau Terlambat dihitung otomatis berdasarkan waktu kembali aktual.':'Konfirmasi kembali dibatalkan. Waktu kembali aktual akan dikosongkan dan izin kembali aktif.';
+ he('returnEditPreview').textContent='';
+ if(isReturned&&x&&he('returnEditTime').value){
+  try{he('returnEditPreview').textContent='Status hasil: '+returnStatusPatch(x,'Kembali',he('returnEditTime').value).status_izin;}
+  catch(err){he('returnEditPreview').textContent=err.message;}
+ }
+}
+async function submitReturnEdit(e){
+ e.preventDefault();if(returnBusy)return;
+ const x=izin.find(i=>String(i.id)===String(returnEditId));if(!x||!returnEditExpected)return;
+ const mode=he('returnEditState').value,actual=he('returnEditTime').value;
+ try{returnStatusPatch(x,mode,actual);}catch(err){return alert(err.message);}
+ // Keystrokes and backdrops cannot close an in-flight edit.
+ if(!confirm(mode==='Pulang'?'Batalkan konfirmasi kepulangan dan aktifkan izin kembali?':'Simpan koreksi waktu dan status kepulangan?'))return;
+ returnBusy=true;he('returnEditSave').disabled=true;he('returnEditCancel').disabled=true;
+ try{
+  await persistReturnEdit(x,mode,actual,returnEditExpected);
+  he('returnEditDialog').close();alert('Status kepulangan berhasil diperbarui.');
+ }catch(err){alert('Gagal mengubah status: '+err.message);}
+ finally{returnBusy=false;he('returnEditSave').disabled=false;he('returnEditCancel').disabled=false;}
+}
+document.getElementById('returnEditDialog').addEventListener('cancel',e=>{if(returnBusy)e.preventDefault();});
+
 function fmtDate(s){return new Date(s).toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'})}
 function getName(id){return santri.find(s=>s.id===id)?.nama||'Tidak ditemukan'}
-function badge(s){let c=s==='Tepat Waktu'?'bgreen':s==='Terlambat'?'bred':s==='Pulang'?'bblue':'borange';return `<span class="badge ${c}">${s}</span>`}
+function badge(s){let c=s==='Tepat Waktu'?'bgreen':s==='Terlambat'?'bred':s==='Pulang'?'bblue':'borange';return `<span class="badge ${c}">${s==='Pulang'?'Sedang Pulang':s}</span>`}
+function kamarOf(s){return s?.rumin||s?.kamar||'';}
+function gedungOf(s){return s?.blok_rumin||s?.gedung||'';}
 function renderSantri(){
- let q=(search.value||'').toLowerCase(),a=santri.filter(s=>(s.nama+s.jenis_kelamin+s.kelas+(s.rumin||s.kamar||'')+(s.blok_rumin||'')).toLowerCase().includes(q));
- santriTable.innerHTML=`<div class="table-wrap"><table><tr><th>Nama</th><th>Jenis Kelamin</th><th>Kelas</th><th>Rumin</th><th>Blok Rumin</th><th>Aksi</th></tr>${a.map(s=>`<tr><td>${s.nama}</td><td>${s.jenis_kelamin==='Putri'?'👩 Putri':'👨 Putra'}</td><td>${s.kelas}</td><td>${s.rumin||s.kamar||'-'}</td><td>${s.blok_rumin||'-'}</td><td><button class="btn danger" onclick="deleteSantri(${s.id})">Hapus</button></td></tr>`).join('')}</table></div>`;
+ let q=(search.value||'').toLowerCase(),a=santri.filter(s=>(s.nama+s.jenis_kelamin+s.kelas+kamarOf(s)+gedungOf(s)).toLowerCase().includes(q));
+ santriTable.innerHTML=`<div class="table-wrap"><table><tr><th>Nama</th><th>Jenis Kelamin</th><th>Kelas</th><th>Kamar</th><th>Gedung</th><th>Aksi</th></tr>${a.map(s=>`<tr><td>${s.nama}</td><td>${s.jenis_kelamin==='Putri'?'👩 Putri':'👨 Putra'}</td><td>${s.kelas}</td><td>${kamarOf(s)||'-'}</td><td>${gedungOf(s)||'-'}</td><td><button class="btn danger" onclick="deleteSantri(${s.id})">Hapus</button></td></tr>`).join('')}</table></div>`;
 }
 function openPhoto(id){
   const x=izin.find(i=>i.id===id);
@@ -459,7 +541,7 @@ function closePhoto(e){
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePhoto();});
 
 function renderMonitor(){
- monitorTable.innerHTML=`<table><tr><th>Santri</th><th>Putra/Putri</th><th>Penjemput</th><th>Foto</th><th>Berangkat</th><th>Wajib Kembali</th><th>Kembali Aktual</th><th>Status</th><th>Aksi</th></tr>${izin.filter(x=>!he('monJK').value||santri.find(s=>String(s.id)===String(x.santri_id))?.jenis_kelamin===he('monJK').value).map(x=>`<tr><td>${getName(x.santri_id)}</td><td>${santri.find(s=>s.id===x.santri_id)?.jenis_kelamin||'-'}</td><td>${x.nama_penjemput||'-'}<br><span class='small'>${x.hubungan_penjemput||''} ${x.hp_penjemput||''}</span></td><td>${x.foto_penjemput?`<button class="photo-btn" onclick="openPhoto(${x.id})">📷 Foto Penjemput</button>`:'<span class="photo-empty">Tidak ada</span>'}</td><td>${fmtDate(x.tanggal_berangkat)} ${x.jam_berangkat||''}</td><td>${fmtDate(x.tanggal_wajib_kembali)} ${x.jam_wajib_kembali}</td><td>${x.waktu_kembali_aktual?new Date(x.waktu_kembali_aktual).toLocaleString('id-ID'): '-'}</td><td>${badge(x.status_izin)}</td><td>${x.status_izin==='Pulang'?`<button class="btn primary" onclick="markReturn(${x.id})">Konfirmasi Kembali</button> <button class="btn secondary" onclick="openExtend(${izin.indexOf(x)})">Perpanjang</button>${x.perpanjangan_terakhir?'<br><span class="small">Diperpanjang</span>':''}`:'-'}</td></tr>`).join('')}</table></div>`;
+ monitorTable.innerHTML=`<table><tr><th>Santri</th><th>Putra/Putri</th><th>Penjemput</th><th>Foto</th><th>Berangkat</th><th>Wajib Kembali</th><th>Kembali Aktual</th><th>Status</th><th>Aksi</th></tr>${izin.filter(x=>!he('monJK').value||santri.find(s=>String(s.id)===String(x.santri_id))?.jenis_kelamin===he('monJK').value).map(x=>`<tr><td>${getName(x.santri_id)}</td><td>${santri.find(s=>s.id===x.santri_id)?.jenis_kelamin||'-'}</td><td>${x.nama_penjemput||'-'}<br><span class='small'>${x.hubungan_penjemput||''} ${x.hp_penjemput||''}</span></td><td>${x.foto_penjemput?`<button class="photo-btn" onclick="openPhoto(${x.id})">📷 Foto Penjemput</button>`:'<span class="photo-empty">Tidak ada</span>'}</td><td>${fmtDate(x.tanggal_berangkat)} ${x.jam_berangkat||''}</td><td>${fmtDate(x.tanggal_wajib_kembali)} ${x.jam_wajib_kembali}</td><td>${x.waktu_kembali_aktual?new Date(x.waktu_kembali_aktual).toLocaleString('id-ID'): '-'}</td><td>${badge(x.status_izin)}</td><td>${x.status_izin==='Pulang'?`<button class="btn primary" onclick="markReturn(izin[${izin.indexOf(x)}].id)">Konfirmasi Kembali</button> <button class="btn secondary" onclick="openExtend(${izin.indexOf(x)})">Perpanjang</button>${x.perpanjangan_terakhir?'<br><span class="small">Diperpanjang</span>':''}`:''} <button class="btn secondary" onclick="openReturnEdit(${izin.indexOf(x)})">Edit Status</button></td></tr>`).join('')}</table></div>`;
 }
 let extendId=null;
 function openExtend(i){
@@ -595,9 +677,9 @@ function syncLevelPoints(old){
  he('hPoin').innerHTML=choices.map(p=>'<option value="'+p+'">'+p+' poin'+((levelPoints[level]||[]).includes(p)?'':' (historis)')+'</option>').join('');
  if(choices.includes(n))he('hPoin').value=n;
 }
-function hStudent(x){return santri.find(z=>String(z.id)===String(x.santri_id))||{nama:x.nama_santri,kelas:x.kelas,rumin:x.rumin};}
+function hStudent(x){return santri.find(z=>String(z.id)===String(x.santri_id))||{nama:x.nama_santri,kelas:x.kelas,rumin:kamarOf(x),blok_rumin:gedungOf(x)};}
 function resetHuk(){hukEdit=null;he('hForm').reset();syncLevelPoints();he('hTanggal').value=hToday();he('hFormTitle').textContent='Tambah Pelanggaran';he('hSave').textContent='Simpan Pelanggaran';}
-function hFiltered(){let q=he('hCari').value.toLowerCase(),status=he('hFilter').value,a=he('hDari').value,b=he('hSampai').value;return hukData.filter(x=>{let z=hStudent(x);return [z.nama,z.kelas,z.rumin].join(' ').toLowerCase().includes(q)&&(!status||x.status===status)&&(!a||x.tanggal>=a)&&(!b||x.tanggal<=b);});}
+function hFiltered(){let q=he('hCari').value.toLowerCase(),status=he('hFilter').value,a=he('hDari').value,b=he('hSampai').value;return hukData.filter(x=>{let z=hStudent(x);return [z.nama,z.kelas,kamarOf(z),gedungOf(z)].join(' ').toLowerCase().includes(q)&&(!status||x.status===status)&&(!a||x.tanggal>=a)&&(!b||x.tanggal<=b);});}
 function hTable(a,rekap){return a.length?'<div class="table-wrap"><table><tr><th>Tanggal</th><th>Santri / Kelas</th><th>Pelanggaran</th><th>Hukuman</th><th>Poin</th><th>Petugas</th><th>Batas</th><th>Status</th><th>Aksi</th></tr>'+a.map(x=>{let z=hStudent(x),i=hukData.indexOf(x);return `<tr><td>${hx(x.tanggal)}</td><td>${hx(z.nama)}<br>${hx(z.kelas)}</td><td>${hx(x.kategori)} · ${hx(x.tingkat)}<br>${hx(x.uraian)}${x.catatan?'<br><span class="small">Catatan: '+hx(x.catatan)+'</span>':''}</td><td>${hx(x.tindakan)}</td><td>${hx(x.poin)}</td><td>${hx(x.petugas)}</td><td>${hx(x.batas||'-')}</td><td>${hx(x.status)}${x.status!=='Selesai'&&x.batas&&x.batas<hToday()?'<br><span class="red">Lewat batas</span>':''}</td><td><div class="huk-actions">${rekap?`${x.status!=='Proses'?`<button class="btn secondary" onclick="statusHuk(${i},'Proses')">Proses</button>`:''}${x.status!=='Selesai'?`<button class="btn primary" onclick="statusHuk(${i},'Selesai')">Selesai</button>`:''}`:`<button class="btn secondary" onclick="editHuk(${i})">Edit</button><button class="btn danger" onclick="hapusHuk(${i})">Hapus</button>`}</div></td></tr>`}).join('')+'</table></div>':'<div class="empty">Belum ada data.</div>';}
 function validBatas(v){return Number.isInteger(v)&&v>=10&&v<=100000?v:100;}
 function totalPoinSantri(){return rpGroups().map(g=>({z:g.z,p:g.p}));}
@@ -605,7 +687,7 @@ function renderPoinWarning(){const ids=['poinAlertDash','poinAlertSettings','poi
 async function simpanBatasPoin(e){e.preventDefault();if(!firebaseReady)return;const n=Number(he('batasPoinInput').value);if(!Number.isInteger(n)||n<10||n>100000)return alert('Masukkan batas 10–100000.');he('saveBatasPoin').disabled=true;try{await db.collection('pengaturan').doc('umum').set({batasPoin:n},{merge:true});batasPoin=n;renderPoinWarning();he('batasPoinMsg').textContent='Pengaturan berhasil disimpan.';}catch(e){he('batasPoinMsg').textContent='Gagal menyimpan: '+e.message;}finally{he('saveBatasPoin').disabled=false;}}
 function watchPoin(){poinUnsub=db.collection('pengaturan').doc('umum').onSnapshot(d=>{rpLimitReady=true;batasPoin=validBatas(d.exists?d.data().batasPoin:null);if(document.activeElement!==he('batasPoinInput'))he('batasPoinInput').value=batasPoin;renderPoinWarning();},e=>{rpLimitReady=false;renderRekapPelanggaran();he('batasPoinMsg').textContent='Gagal menyinkronkan batas: '+e.message;});}
 function renderHuk(){renderPoinWarning();let sel=he('hSantri'),old=sel.value;sel.innerHTML='<option value="">Pilih santri</option>'+santri.map(z=>`<option value="${hx(z.id)}">${hx(z.nama)} — ${hx(z.kelas)}</option>`).join('');sel.value=old;he('hTotal').textContent=hukData.length;he('hAktif').textContent=hukData.filter(x=>x.status!=='Selesai').length;he('hSelesai').textContent=hukData.filter(x=>x.status==='Selesai').length;he('hRiwayat').innerHTML=hTable(hukData,false);let a=hFiltered();he('hRekap').innerHTML=hTable(a,true);he('hRingkas').textContent=`${a.length} catatan • ${a.filter(x=>x.status==='Selesai').length} selesai`;let m=new Map();for(let x of a){let k=String(x.santri_id),v=m.get(k)||{z:hStudent(x),n:0,p:0};v.n++;v.p+=Number(x.poin)||0;m.set(k,v);}he('hPoinRekap').innerHTML='<div class="table-wrap"><table><tr><th>Nama</th><th>Kelas</th><th>Jumlah Pelanggaran</th><th>Total Poin</th></tr>'+[...m.values()].sort((a,b)=>b.p-a.p).map(v=>`<tr><td>${hx(v.z.nama)}</td><td>${hx(v.z.kelas)}</td><td>${v.n}</td><td>${v.p}</td></tr>`).join('')+'</table></div>';}
-async function simpanHuk(e){e.preventDefault();if(!firebaseReady||hukBusy)return;let z=santri.find(z=>String(z.id)===he('hSantri').value);if(!z)return alert('Pilih santri.');let v=k=>he('h'+k).value.trim(),data={santri_id:z.id,nama_santri:z.nama,kelas:z.kelas,rumin:z.rumin||'',tanggal:v('Tanggal'),kategori:v('Kategori'),tingkat:v('Tingkat'),uraian:v('Uraian'),catatan:v('Catatan'),tindakan:v('Tindakan'),poin:Number(v('Poin')),batas:v('Batas'),petugas:v('Petugas'),status:v('Status'),updated_at:firebase.firestore.FieldValue.serverTimestamp()};if(!data.uraian||!data.tindakan||!data.petugas||!Number.isInteger(data.poin)||data.poin<10||data.poin>100||data.poin%10!==0)return alert('Lengkapi data.');if(data.batas&&data.batas<data.tanggal)return alert('Batas tidak boleh sebelum tanggal pelanggaran.');hukBusy=true;he('hSave').disabled=true;try{let ref=hukEdit?db.collection('pelanggaran').doc(hukEdit):db.collection('pelanggaran').doc();if(hukEdit)await ref.update(data);else await ref.set({...data,created_at:firebase.firestore.FieldValue.serverTimestamp()});resetHuk();alert('Data tersimpan. Peringatan poin diperbarui otomatis.');}catch(e){alert('Gagal menyimpan: '+e.message);}finally{hukBusy=false;he('hSave').disabled=false;}}
+async function simpanHuk(e){e.preventDefault();if(!firebaseReady||hukBusy)return;let z=santri.find(z=>String(z.id)===he('hSantri').value);if(!z)return alert('Pilih santri.');let v=k=>he('h'+k).value.trim(),data={santri_id:z.id,nama_santri:z.nama,kelas:z.kelas,rumin:kamarOf(z),tanggal:v('Tanggal'),kategori:v('Kategori'),tingkat:v('Tingkat'),uraian:v('Uraian'),catatan:v('Catatan'),tindakan:v('Tindakan'),poin:Number(v('Poin')),batas:v('Batas'),petugas:v('Petugas'),status:v('Status'),updated_at:firebase.firestore.FieldValue.serverTimestamp()};if(!data.uraian||!data.tindakan||!data.petugas||!Number.isInteger(data.poin)||data.poin<10||data.poin>100||data.poin%10!==0)return alert('Lengkapi data.');if(data.batas&&data.batas<data.tanggal)return alert('Batas tidak boleh sebelum tanggal pelanggaran.');hukBusy=true;he('hSave').disabled=true;try{let ref=hukEdit?db.collection('pelanggaran').doc(hukEdit):db.collection('pelanggaran').doc();if(hukEdit)await ref.update(data);else await ref.set({...data,created_at:firebase.firestore.FieldValue.serverTimestamp()});resetHuk();alert('Data tersimpan. Peringatan poin diperbarui otomatis.');}catch(e){alert('Gagal menyimpan: '+e.message);}finally{hukBusy=false;he('hSave').disabled=false;}}
 function editHuk(i){let x=hukData[i];if(!x)return;hukEdit=x.id;he('hTingkat').value=x.tingkat;syncLevelPoints(x.poin);for(let [k,v] of Object.entries({Santri:x.santri_id,Tanggal:x.tanggal,Kategori:x.kategori,Tingkat:x.tingkat,Uraian:x.uraian,Catatan:x.catatan,Tindakan:x.tindakan,Poin:x.poin,Batas:x.batas,Petugas:x.petugas,Status:x.status})){const el=he('h'+k);el.value=v??'';}if(!he('hPoin').value)alert('Poin lama di luar pilihan baru. Pilih poin 10–100 sebelum menyimpan.');he('hFormTitle').textContent='Edit Pelanggaran';he('hSave').textContent='Simpan Perubahan';he('hForm').scrollIntoView({behavior:'smooth'});}
 async function statusHuk(i,status){let x=hukData[i];if(!x||!firebaseReady||!confirm('Ubah status menjadi '+status+'?'))return;try{await db.collection('pelanggaran').doc(x.id).update({status,updated_at:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){alert(e.message);}}
 async function hapusHuk(i){let x=hukData[i];if(!x||!firebaseReady||!confirm('Hapus catatan ini?'))return;try{await db.collection('pelanggaran').doc(x.id).delete();if(hukEdit===x.id)resetHuk();}catch(e){alert(e.message);}}
@@ -623,7 +705,7 @@ function rpGroups(){
   let g=m.get(k);
   if(!g){
    const live=santri.find(z=>String(z.id)===id);
-   g={key:k,z:live||{nama:x.nama_santri||'Santri tidak ditemukan',kelas:x.kelas||'-',rumin:x.rumin||'-',jenis_kelamin:x.jenis_kelamin||''},old:!live,p:0,rows:[]};m.set(k,g);
+   g={key:k,z:live||{nama:x.nama_santri||'Santri tidak ditemukan',kelas:x.kelas||'-',rumin:kamarOf(x),blok_rumin:gedungOf(x),jenis_kelamin:x.jenis_kelamin||''},old:!live,p:0,rows:[]};m.set(k,g);
   }
   g.rows.push(x);g.p+=Number.isFinite(Number(x.poin))?Number(x.poin):0;
  }
@@ -631,7 +713,7 @@ function rpGroups(){
 }
 function rpFilter(groups){
  const q=he('rpCari').value.toLowerCase().trim(),jk=he('rpJK').value,status=he('rpStatus').value;
- return groups.filter(g=>[g.z.nama,g.z.kelas,g.z.rumin].join(' ').toLowerCase().includes(q)&&(!jk||g.z.jenis_kelamin===jk)&&(!status||g.status===status));
+ return groups.filter(g=>[g.z.nama,g.z.kelas,kamarOf(g.z),gedungOf(g.z)].join(' ').toLowerCase().includes(q)&&(!jk||g.z.jenis_kelamin===jk)&&(!status||g.status===status));
 }
 function rpStatus(g){return g.status==='lebih'?'Melebihi '+(g.p-batasPoin)+' poin':g.status==='sama'?'Mencapai batas':'Di bawah batas';}
 function rpReady(){return firebaseReady&&poinLoaded&&rpLimitReady;}
@@ -650,7 +732,7 @@ function renderRekapPelanggaran(){
  he('rpJumlah').textContent=groups.length;he('rpSama').textContent=groups.filter(g=>g.status==='sama').length;he('rpLebih').textContent=groups.filter(g=>g.status==='lebih').length;
  he('rpState').textContent=shown.length+' santri sesuai filter.';
  const open=new Set([...he('rpTable').querySelectorAll('details[open]')].map(e=>e.dataset.key));
- he('rpTable').innerHTML=shown.length?shown.map(g=>`<details class="rp-details" data-key="${hx(g.key)}" ${open.has(g.key)?'open':''}><summary><div class="rp-who"><strong>${hx(g.z.nama)}</strong><br><span class="small">${hx(g.z.kelas||'-')} · ${hx(g.z.jenis_kelamin||'-')} · ${g.rows.length} pelanggaran${g.old?' · Data santri lama':''}</span></div><span class="rp-total">${g.p} poin</span><span class="badge ${g.status==='lebih'?'bred':g.status==='sama'?'borange':'bgreen'}">${hx(rpStatus(g))}</span></summary><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Pelanggaran</th><th>Poin</th><th>Hukuman / Pembinaan</th><th>Catatan</th><th>Petugas</th><th>Status</th></tr></thead><tbody>${g.rows.map(x=>`<tr><td>${hx(x.tanggal||'-')}</td><td><strong>${hx(x.kategori||'-')} · ${hx(x.tingkat||'-')}</strong><br>${hx(x.uraian||'-')}</td><td>${hx(x.poin??0)}</td><td>${hx(x.tindakan||'-')}</td><td>${hx(x.catatan||'-')}</td><td>${hx(x.petugas||'-')}</td><td>${hx(x.status||'-')}</td></tr>`).join('')}</tbody></table></div><div class="rp-download"><button class="btn secondary" onclick="downloadRekapPelanggaran('santri','csv',this.closest('details').dataset.key)">Unduh riwayat santri ini (CSV)</button></div></details>`).join(''):'<div class="empty">Tidak ada santri sesuai filter.</div>';
+ he('rpTable').innerHTML=shown.length?shown.map(g=>`<details class="rp-details" data-key="${hx(g.key)}" ${open.has(g.key)?'open':''}><summary><div class="rp-who"><strong>${hx(g.z.nama)}</strong><br><span class="small">${hx(g.z.kelas||'-')} · ${hx(g.z.jenis_kelamin||'-')} · Kamar: ${hx(kamarOf(g.z)||'-')} · Gedung: ${hx(gedungOf(g.z)||'-')} · ${g.rows.length} pelanggaran${g.old?' · Data santri lama':''}</span></div><span class="rp-total">${g.p} poin</span><span class="badge ${g.status==='lebih'?'bred':g.status==='sama'?'borange':'bgreen'}">${hx(rpStatus(g))}</span></summary><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Pelanggaran</th><th>Poin</th><th>Hukuman / Pembinaan</th><th>Catatan</th><th>Petugas</th><th>Status</th></tr></thead><tbody>${g.rows.map(x=>`<tr><td>${hx(x.tanggal||'-')}</td><td><strong>${hx(x.kategori||'-')} · ${hx(x.tingkat||'-')}</strong><br>${hx(x.uraian||'-')}</td><td>${hx(x.poin??0)}</td><td>${hx(x.tindakan||'-')}</td><td>${hx(x.catatan||'-')}</td><td>${hx(x.petugas||'-')}</td><td>${hx(x.status||'-')}</td></tr>`).join('')}</tbody></table></div><div class="rp-download"><button class="btn secondary" onclick="downloadRekapPelanggaran('santri','csv',this.closest('details').dataset.key)">Unduh riwayat santri ini (CSV)</button></div></details>`).join(''):'<div class="empty">Tidak ada santri sesuai filter.</div>';
 }
 function saveReportBlob(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -660,7 +742,7 @@ function rpCsvCell(v){
  let s=String(v??'');if(typeof v!=='number'&&/^[\s\uFEFF]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';
 }
 function rpCsvRows(groups){
- return [['Nama Santri','Kelas','Jenis Kelamin','Rumin','Jumlah Pelanggaran','Total Poin','Batas Poin','Kelebihan Poin','Status Batas','Tanggal','Kategori','Tingkat','Uraian Pelanggaran','Poin Pelanggaran','Hukuman / Pembinaan','Catatan Tambahan','Petugas','Batas Penyelesaian','Status Hukuman'],...groups.flatMap(g=>g.rows.map(x=>[g.z.nama,g.z.kelas,g.z.jenis_kelamin,g.z.rumin,g.rows.length,g.p,batasPoin,Math.max(0,g.p-batasPoin),rpStatus(g),x.tanggal,x.kategori,x.tingkat,x.uraian,x.poin,x.tindakan,x.catatan,x.petugas,x.batas,x.status]))];
+ return [['Nama Santri','Kelas','Jenis Kelamin','Kamar','Gedung','Jumlah Pelanggaran','Total Poin','Batas Poin','Kelebihan Poin','Status Batas','Tanggal','Kategori','Tingkat','Uraian Pelanggaran','Poin Pelanggaran','Hukuman / Pembinaan','Catatan Tambahan','Petugas','Batas Penyelesaian','Status Hukuman'],...groups.flatMap(g=>g.rows.map(x=>[g.z.nama,g.z.kelas,g.z.jenis_kelamin,kamarOf(g.z),gedungOf(g.z),g.rows.length,g.p,batasPoin,Math.max(0,g.p-batasPoin),rpStatus(g),x.tanggal,x.kategori,x.tingkat,x.uraian,x.poin,x.tindakan,x.catatan,x.petugas,x.batas,x.status]))];
 }
 function downloadRekapPelanggaran(mode,format,key){
  if(!rpReady())return alert('Data belum tersinkron.');
@@ -673,7 +755,7 @@ function downloadRekapPelanggaran(mode,format,key){
  }else{
   const lines=['YAYASAN PENDIDIKAN MIFTAHUL KHAER','REKAP PELANGGARAN SANTRI','Tanggal laporan: '+hToday(),'Batas poin: '+batasPoin,'Jumlah santri: '+a.length,''];
   for(const g of a){
-   lines.push(g.z.nama+' | '+(g.z.kelas||'-')+' | '+(g.z.jenis_kelamin||'-'),'Total: '+g.p+' poin; '+g.rows.length+' pelanggaran; '+rpStatus(g));
+   lines.push(g.z.nama+' | '+(g.z.kelas||'-')+' | '+(g.z.jenis_kelamin||'-'),'Kamar: '+(kamarOf(g.z)||'-')+' | Gedung: '+(gedungOf(g.z)||'-'),'Total: '+g.p+' poin; '+g.rows.length+' pelanggaran; '+rpStatus(g));
    g.rows.forEach((x,i)=>lines.push('  '+(i+1)+'. '+(x.tanggal||'-')+' — '+(x.uraian||'-')+' ('+(x.kategori||'-')+', '+(x.tingkat||'-')+', '+(x.poin??0)+' poin)','     Hukuman: '+(x.tindakan||'-'),'     Catatan: '+(x.catatan||'-'),'     Petugas: '+(x.petugas||'-')+' | Status: '+(x.status||'-')));
    lines.push('');
   }saveReportBlob(new Blob([lines.join('\r\n')],{type:'text/plain;charset=utf-8'}),name+'.txt');
@@ -692,7 +774,7 @@ function handleAjukanIzin(event){
 // oleh onclick/onchange di HTML harus diekspos ke window agar bisa digunakan
 // oleh Chrome Android/iPhone maupun desktop.
 Object.assign(window, {
-  show, addSantri, deleteSantri, previewFoto, resetFoto, addIzin, handleAjukanIzin, markReturn,
+  show, addSantri, deleteSantri, previewFoto, resetFoto, addIzin, handleAjukanIzin, markReturn, openReturnEdit, syncReturnEdit, submitReturnEdit,
   openPhoto, closePhoto, renderSurat, exportData, importData,
   simpanNamaPenandatangan, resetNamaPenandatangan, renderRiset, resetRiset, exportRisetCSV, refresh
 });
